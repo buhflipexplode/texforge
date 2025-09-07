@@ -1,0 +1,24 @@
+\input texinfo
+@ifset ALT
+@setfilename alt.info
+@end ifset
+@ifclear ALT
+@setfilename main.info
+@end ifclear
+@settitle Conditionals
+@iftex
+@dircategory TeX only
+@end iftex
+@ifinfo
+@dircategory Info only
+@end ifinfo
+@direntry
+* Cond: (main).  Conditional test.
+@end direntry
+@node Top
+@top T
+
+@ignore
+@setfilename ignored.info
+@end ignore
+@bye

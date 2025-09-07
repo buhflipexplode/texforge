@@ -1,0 +1,9 @@
+\input texinfo
+@setfilename weird
+@settitle Weird name
+@node Top
+@top T
+
+Text.
+
+@bye

@@ -1,0 +1,17 @@
+\input texinfo
+@setfilename two-entries.info
+@settitle Two entries
+@dircategory Category B
+@direntry
+* Prog B: (two-entries).  Description B.
+@end direntry
+@dircategory Category A
+@direntry
+* Prog A: (two-entries).  Description A.
+@end direntry
+@node Top
+@top T
+
+Text.
+
+@bye

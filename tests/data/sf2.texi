@@ -1,0 +1,9 @@
+\input texinfo
+@setfilename sub/two.info
+@settitle Two
+@node Top
+@top T
+
+Text.
+
+@bye

@@ -1,0 +1,8 @@
+\input texinfo
+@settitle No setfilename
+@node Top
+@top T
+
+Text.
+
+@bye

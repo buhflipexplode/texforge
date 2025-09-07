@@ -1,0 +1,83 @@
+# Output naming cases.  Fields separated by '|':
+#   description | flags | files created, space separated | arguments
+# flags: S = split HTML (the reference also writes one file per node, which
+#            the stub does not; those are ignored in comparisons)
+#        O = standard output is non-empty
+#        - = none
+# "$MI" stands for the program under test.  Comment lines start with '#'.
+info: @setfilename|-|mydoc.info|doc.texi
+info: input basename|-|nosf.info|nosf.texi
+info: setfilename with directory|-|sub/two.info|sf2.texi
+info: input in subdirectory|-|mydoc.info|sub/doc2.texi
+info: setfilename without extension|-|weird|nosf2.txi
+info: input without extension|-|nofnbare.info|nofnbare
+info: input .texinfo|-|plain.info|plain.texinfo
+info: -o file|-|foo.info|-o foo.info doc.texi
+info: --output=file|-|q.info|--output=q.info doc.texi
+info: -ofile|-|q.info|-oq.info doc.texi
+info: -o creates parent|-|nodir/x.info|-o nodir/x.info doc.texi
+info: -o dir/|-|outdir/mydoc.info|-o outdir/ doc.texi
+info: -o existing dir|-|sub/mydoc.info sub/nosf.info|-o sub doc.texi nosf.texi
+info: -o dir/ two inputs|-|sub/mydoc.info sub/nosf.info|-o sub/ doc.texi nosf.texi
+info: -o file, three inputs|-|first.info mydoc.info plain.info|-o first.info nosf.texi doc.texi plain.texinfo
+info: two inputs|-|mydoc.info nosf.info|doc.texi nosf.texi
+info: --no-split|-|mydoc.info|--no-split doc.texi
+info: --info|-|q.info|--info -o q.info doc.texi
+info: -o -|O||-o - doc.texi
+info: --no-headers|O||--no-headers doc.texi
+info: --no-headers -o file|-|x.txt|--no-headers -o x.txt doc.texi
+info: -E file|-|exp.txt mydoc.info|-E exp.txt doc.texi
+info: --macro-expand=file|-|exp.txt mydoc.info|--macro-expand=exp.txt doc.texi
+info: -E -|O|mydoc.info|-E - doc.texi
+info: --split ignored for Info|-|mydoc.info|--split=chapter doc.texi
+info: -I include|-|inc.info|-I incdir inc.texi
+info: -P include|-|inc.info|-P incdir inc.texi
+info: -D selects setfilename|-|alt.info|-D ALT cond.texi
+info: conditional default|-|main.info|cond.texi
+info: -U|-|main.info|-D ALT -U ALT cond.texi
+html: default directory|S|mydoc_html/index.html|--html doc.texi
+html: input basename|S|nosf_html/index.html|--html nosf.texi
+html: setfilename directory dropped|S|two_html/index.html|--html sf2.texi
+html: setfilename without extension|S|weird_html/index.html|--html nosf2.txi
+html: input without extension|S|nofnbare_html/index.html|--html nofnbare
+html: -o dir|S|foo/index.html|--html -o foo doc.texi
+html: -o foo.html is a directory|S|foo.html/index.html|--html -o foo.html doc.texi
+html: -o dir/|S|hh/index.html|--html -o hh/ doc.texi
+html: -o existing dir two inputs|S|sub/index.html|--html -o sub doc.texi nosf.texi
+html: -o new dir two inputs|S|hh/index.html nosf_html/index.html|--html -o hh doc.texi nosf.texi
+html: --split=node|S|hh/index.html|--html --split=node -o hh doc.texi
+html: --split=chapter|S|mydoc_html/index.html|--html --split=chapter doc.texi
+html: --internal-links|S|il.txt mydoc_html/index.html|--html --internal-links=il.txt doc.texi
+html: --no-split|-|mydoc.html|--html --no-split doc.texi
+html: --no-split input basename|-|nosf.html|--html --no-split nosf.texi
+html: --no-split setfilename directory|-|sub/two.html|--html --no-split sf2.texi
+html: --no-split no extension|-|weird.html|--html --no-split nosf2.txi
+html: --no-split -o file|-|foo.html|--html --no-split -o foo.html doc.texi
+html: --no-split -o dir/|-|hh/mydoc.html|--html --no-split -o hh/ doc.texi
+html: --no-split -o existing dir|-|sub/mydoc.html sub/nosf.html|--html --no-split -o sub doc.texi nosf.texi
+html: --no-split -o -|O||--html --no-split -o - doc.texi
+html: --no-headers|S|mydoc_html/index.html|--html --no-headers doc.texi
+plaintext: stdout|O||--plaintext doc.texi
+plaintext: two inputs stdout|O||--plaintext doc.texi nosf.texi
+plaintext: -o file|-|p.txt|--plaintext -o p.txt doc.texi
+plaintext: -o -|O||--plaintext -o - doc.texi
+plaintext: -o existing dir|-|sub/mydoc.txt|--plaintext -o sub doc.texi
+plaintext: -o dir/|-|sub/mydoc.txt|--plaintext -o sub/ doc.texi
+docbook: default|-|mydoc.xml|--docbook doc.texi
+docbook: -o file|-|d.xml|--docbook -o d.xml doc.texi
+docbook: setfilename directory|-|sub/two.xml|--docbook sf2.texi
+docbook: setfilename without extension|-|weird.xml|--docbook nosf2.txi
+docbook: input without extension|-|nofnbare.xml|--docbook nofnbare
+docbook: -o existing dir|-|sub/mydoc.xml|--docbook -o sub doc.texi
+docbook: -o dir/|-|sub/mydoc.xml|--docbook -o sub/ doc.texi
+docbook: -o -|O||--docbook -o - doc.texi
+docbook: --no-split|-|mydoc.xml|--docbook --no-split doc.texi
+xml: default|-|mydoc.xml|--xml doc.texi
+xml: -o file|-|d.xml|--xml -o d.xml doc.texi
+xml: setfilename directory|-|sub/two.xml|--xml sf2.texi
+xml: -o dir/|-|sub/mydoc.xml|--xml -o sub/ doc.texi
+xml: -o -|O||--xml -o - doc.texi
+options: ignored options|-|mydoc.info|-D FOO -U BAR --no-validate --no-warn -c FOO=bar --force -F --fill-column=60 --paragraph-indent=0 --enable-encoding --disable-encoding --error-limit=5 -v --number-sections --css-include=nonexist.css --css-ref=x.css --transliterate-file-names --internal-links=il.txt doc.texi
+options: -c separate value|-|mydoc.info|-c NODE_FILES=1 -c SPLIT=chapter doc.texi
+options: --split-size and friends|-|mydoc.info|--split-size=1000 --footnote-style=end --document-language=fr doc.texi
+options: -- ends options|-|mydoc.info|-- doc.texi

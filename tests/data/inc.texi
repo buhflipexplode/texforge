@@ -1,0 +1,9 @@
+\input texinfo
+@setfilename inc.info
+@settitle Include test
+@node Top
+@top T
+
+@include part.texi
+
+@bye

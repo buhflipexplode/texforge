@@ -1,0 +1,23 @@
+\input texinfo
+@setfilename mydoc.info
+@settitle Sample Manual
+@dircategory Software development
+@direntry
+* Sample: (mydoc).    A sample program.
+@end direntry
+
+@node Top
+@top Sample
+
+Hello world.
+
+@menu
+* Chap::
+@end menu
+
+@node Chap
+@chapter Chapter
+
+Text.
+
+@bye
