@@ -1,4 +1,5 @@
 \input texinfo
+@c SPDX-License-Identifier: 0BSD
 @settitle No setfilename
 @node Top
 @top T

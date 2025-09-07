@@ -78,7 +78,7 @@ print_help(void)
 "  --align=COL         column where wrapped description lines start.\n"
 "  --calign=COL        column where descriptions start.\n"
 "  --debug             report what is being done.\n"
-"  --defsection=TEXT   section to use when the file names none.\n"
+"  --defsection=TEXT   accepted; the default section stays Miscellaneous.\n"
 "  --delete, --remove  delete the entries of INFO-FILE from DIR-FILE.\n"
 "  --description=TEXT  description of the entry; used with --name.\n"
 "  --dir-file=NAME     name of the directory file.\n"
@@ -629,7 +629,7 @@ install_entries(struct dirfile *d, const struct opts *o, strlist *sections,
 		}
 		if (targets.n > 0) {
 			if (o->add_once)
-				targets.n = 1;
+				sl_truncate(&targets, 1);
 		} else {
 			for (i = 0; i < o->fallback_sections.n; i++)
 				sl_push(&targets, o->fallback_sections.v[i]);
@@ -640,18 +640,22 @@ install_entries(struct dirfile *d, const struct opts *o, strlist *sections,
 	if (targets.n == 0)
 		for (i = 0; i < sections->n; i++)
 			sl_push(&targets, sections->v[i]);
+	/*
+	 * The reference tool ignores --defsection (observed with 7.2), so the
+	 * default section is always "Miscellaneous".  The option is accepted.
+	 */
 	if (targets.n == 0)
-		sl_push(&targets, o->defsection != NULL ? o->defsection :
-		    "Miscellaneous");
+		sl_push(&targets, "Miscellaneous");
 	if (o->add_once && targets.n > 1)
-		targets.n = 1;
+		sl_truncate(&targets, 1);
 
 	for (k = 0; k < targets.n; k++) {
 		struct dir_section *s = dir_find_section(d, targets.v[k]);
+		int is_new = s == NULL;
 
-		if (s == NULL)
+		if (is_new)
 			s = dir_add_section(d, targets.v[k]);
-		dir_add_entries(s, fmt, entries_raw->n, o->keep_old);
+		dir_add_entries(s, fmt, entries_raw->n, o->keep_old, is_new);
 	}
 	sl_free(&targets);
 	for (i = 0; i < entries_raw->n; i++)

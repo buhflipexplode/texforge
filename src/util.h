@@ -42,6 +42,7 @@ typedef struct {
 void sl_init(strlist *l);
 void sl_free(strlist *l);
 void sl_push(strlist *l, const char *s);	/* copies s */
+void sl_truncate(strlist *l, size_t n);		/* frees entries from n on */
 
 /* Paths. */
 const char *path_base(const char *p);		/* pointer into p */

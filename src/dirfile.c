@@ -110,6 +110,7 @@ section_insert(struct dir_section *s, size_t at, const char *text,
 	    (s->n - at) * sizeof(*s->items));
 	s->items[at].text = xstrdup(text);
 	s->items[at].name = is_entry ? dir_entry_name(text) : NULL;
+	s->items[at].fresh = 0;
 	s->n++;
 }
 
@@ -196,12 +197,41 @@ dir_add_section(struct dirfile *d, const char *name)
 	return s;
 }
 
+/* Entries of a fresh section: insertion sort by name, stable. */
+static void
+add_sorted(struct dir_section *sec, char *const *entries, size_t n)
+{
+	size_t k, i;
+
+	for (k = 0; k < n; k++) {
+		char *nm = dir_entry_name(entries[k]);
+		size_t end = section_end(sec);
+		size_t at = end;
+
+		for (i = 0; i < end; i++) {
+			if (nm != NULL && sec->items[i].name != NULL &&
+			    strcmp(sec->items[i].name, nm) > 0) {
+				at = i;
+				break;
+			}
+		}
+		section_insert(sec, at, entries[k], 1);
+		free(nm);
+	}
+}
+
 void
 dir_add_entries(struct dir_section *sec, char *const *entries, size_t n,
-    int keep_old)
+    int keep_old, int is_new)
 {
 	size_t k, i, anchor;
-	char **names = xmalloc((n != 0 ? n : 1) * sizeof(*names));
+	char **names;
+
+	if (is_new) {
+		add_sorted(sec, entries, n);
+		return;
+	}
+	names = xmalloc((n != 0 ? n : 1) * sizeof(*names));
 	int *skip = xmalloc((n != 0 ? n : 1) * sizeof(*skip));
 
 	for (k = 0; k < n; k++) {
@@ -230,6 +260,7 @@ dir_add_entries(struct dir_section *sec, char *const *entries, size_t n,
 		if (names[at] != NULL) {
 			for (i = 0; i < sec->n; i++) {
 				if (sec->items[i].name != NULL &&
+				    !sec->items[i].fresh &&
 				    strcmp(sec->items[i].name, names[at]) > 0) {
 					anchor = i;
 					break;
@@ -237,8 +268,11 @@ dir_add_entries(struct dir_section *sec, char *const *entries, size_t n,
 			}
 		}
 		section_insert(sec, anchor, entries[at], 1);
+		sec->items[anchor].fresh = 1;
 		anchor++;
 	}
+	for (i = 0; i < sec->n; i++)
+		sec->items[i].fresh = 0;
 	for (k = 0; k < n; k++)
 		free(names[k]);
 	free(names);

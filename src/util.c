@@ -208,6 +208,13 @@ sl_push(strlist *l, const char *s)
 	l->v[l->n++] = xstrdup(s);
 }
 
+void
+sl_truncate(strlist *l, size_t n)
+{
+	while (l->n > n)
+		free(l->v[--l->n]);
+}
+
 const char *
 path_base(const char *p)
 {

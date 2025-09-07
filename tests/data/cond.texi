@@ -1,4 +1,5 @@
 \input texinfo
+@c SPDX-License-Identifier: 0BSD
 @ifset ALT
 @setfilename alt.info
 @end ifset

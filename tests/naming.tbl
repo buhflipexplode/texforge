@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: 0BSD
 # Output naming cases.  Fields separated by '|':
 #   description | flags | files created, space separated | arguments
 # flags: S = split HTML (the reference also writes one file per node, which

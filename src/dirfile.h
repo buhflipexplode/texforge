@@ -15,6 +15,7 @@
 struct dir_item {
 	char *text;		/* one or more lines, no final newline */
 	char *name;		/* entry name, NULL if not an entry */
+	int fresh;		/* inserted by the current dir_add_entries call */
 };
 
 struct dir_section {
@@ -54,10 +55,11 @@ struct dir_section *dir_add_section(struct dirfile *d, const char *name);
 /*
  * Adds ENTRIES (each a multi-line text) to SEC.  An existing entry with
  * the same name is replaced unless KEEP_OLD, in which case the new one is
- * dropped.
+ * dropped.  IS_NEW is set for a section that has just been created: its
+ * entries are stored sorted by name.
  */
 void dir_add_entries(struct dir_section *sec, char *const *entries, size_t n,
-    int keep_old);
+    int keep_old, int is_new);
 
 /*
  * Removes entries whose target file matches.  KEY is the info file name

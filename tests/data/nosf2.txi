@@ -1,4 +1,5 @@
 \input texinfo
+@c SPDX-License-Identifier: 0BSD
 @setfilename weird
 @settitle Weird name
 @node Top

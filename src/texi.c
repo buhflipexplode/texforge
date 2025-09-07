@@ -592,17 +592,19 @@ process_buffer(struct reader *r, const char *buf, size_t len,
 			}
 			if (cond_test(r, &c, &result, &sc)) {
 				if (r->ncond < MAX_COND) {
+					int pa = active(r);
 					struct cond *k = &r->cond[r->ncond++];
 
-					k->parent_active = active(r);
-					k->active = k->parent_active && result;
+					k->parent_active = pa;
+					k->active = pa && result;
 					k->is_set_clear = sc;
 				}
 				continue;
 			}
 			if (is_raw_block(c.name)) {
 				in_raw = 1;
-				raw_active = active(r);
+				raw_active = active(r) &&
+				    strcmp(c.name, "ignore") != 0;
 				strncpy(raw_name, c.name, sizeof raw_name - 1);
 				raw_name[sizeof raw_name - 1] = '\0';
 				blk = NULL;

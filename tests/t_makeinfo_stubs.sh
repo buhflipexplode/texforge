@@ -103,16 +103,16 @@ grep -q '<texinfo' texinfo.xml && grep -q '</texinfo>' texinfo.xml &&
 	pass "xml: structure" || fail "xml: structure"
 
 # Well-formedness, when a checker is available.
-checker=
-if command -v xmllint >/dev/null 2>&1; then
-	checker="xmllint --noout --nonet"
-elif command -v python3 >/dev/null 2>&1; then
-	checker="python3 -c import\ sys,xml.dom.minidom;xml.dom.minidom.parse(sys.argv[1])"
-fi
-if [ -n "$checker" ]; then
+xml_check() {
+	if command -v xmllint >/dev/null 2>&1; then
+		xmllint --noout --nonet "$1"
+	else
+		python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' "$1"
+	fi
+}
+if command -v xmllint >/dev/null 2>&1 || command -v python3 >/dev/null 2>&1; then
 	for f in mydoc.xml texinfo.xml; do
-		# shellcheck disable=SC2086
-		if $checker "$f" >/dev/null 2>&1; then
+		if xml_check "$f" >/dev/null 2>&1; then
 			pass "xml: $f is well-formed"
 		else
 			fail "xml: $f is well-formed"
