@@ -1,0 +1,150 @@
+.\" SPDX-License-Identifier: 0BSD
+.Dd $Mdocdate$
+.Dt INSTALL-INFO 1
+.Os
+.Sh NAME
+.Nm install-info
+.Nd add or remove entries in an Info directory file
+.Sh SYNOPSIS
+.Nm
+.Op Ar options
+.Op Ar info-file Op Ar dir-file
+.Nm
+.Fl -remove
+.Op Ar options
+.Ar info-file Op Ar dir-file
+.Sh DESCRIPTION
+.Nm
+maintains the Info directory file, normally
+.Pa dir
+in the Info directory.
+It reads the
+.Ic INFO-DIR-SECTION
+and
+.Ic START-INFO-DIR-ENTRY
+blocks at the start of
+.Ar info-file
+and adds their entries to the matching sections of
+.Ar dir-file ,
+or, with
+.Fl -remove ,
+removes the entries that refer to
+.Ar info-file .
+.Pp
+If
+.Ar dir-file
+does not exist it is created with a header and an empty menu.
+Sections are kept in order of their names, ignoring case.
+A new section is placed before the first existing section that sorts after
+it.
+Inside a section a new entry is placed before the first entry whose name
+sorts after its own; an entry with the same name is replaced.
+New entries are formatted so that the description starts at column 33.
+Longer descriptions are wrapped, and a name too long for the column puts the
+description on the next line.
+.Pp
+A file name ending in
+.Pa .gz ,
+.Pa .bz2
+or
+.Pa .xz
+is read through
+.Xr gzip 1 ,
+.Xr bzip2 1
+or
+.Xr xz 1
+with
+.Fl dc .
+If
+.Ar info-file
+does not exist, the same names with these suffixes are tried.
+.Sh OPTIONS
+.Bl -tag -width Ds
+.It Fl -info-file Ns = Ns Ar file
+The Info file, instead of the first operand.
+.It Fl -dir-file Ns = Ns Ar file
+The directory file, instead of the second operand.
+.It Fl -info-dir Ns = Ns Ar dir
+The same as
+.Fl -dir-file Ns = Ns Ar dir Ns Pa /dir .
+.It Fl -remove , Fl -delete
+Remove the entries of the Info file instead of adding them.
+An entry matches when the file named in its parentheses equals the Info file
+name without directory, compression suffix and
+.Pa .info .
+Sections left without entries are removed.
+.It Fl -remove-exactly
+Remove only entries whose file name equals the Info file name exactly.
+.It Fl -entry Ns = Ns Ar text , Fl -item Ns = Ns Ar text
+Add
+.Ar text
+as an entry instead of the entries in the Info file.
+May be repeated.
+Continuation lines start with white space.
+.It Fl -name Ns = Ns Ar text , Fl -menuentry Ns = Ns Ar text
+.It Fl -description Ns = Ns Ar text
+Build an entry from a name and a description.
+.It Fl -section Ns = Ns Ar name
+Add the entries to section
+.Ar name
+instead of the sections in the Info file.
+May be repeated.
+.It Fl -section Ar regex Ar name
+Add the entries to the first section whose name matches
+.Ar regex
+(ignoring case), or to a new section
+.Ar name
+if none does.
+This form is used when more operands are present than the Info and
+directory files need.
+.It Fl -regex Ns = Ns Ar regex
+Add the entries to all sections that match the basic regular expression
+.Ar regex ,
+ignoring case.
+.It Fl -add-once
+Add to the first target section only.
+.It Fl -defsection Ns = Ns Ar name
+Accepted.
+The default section is
+.Dq Miscellaneous .
+.It Fl -keep-old
+Do not replace existing entries and do not remove empty sections.
+.It Fl -align Ns = Ns Ar col , Fl -calign Ns = Ns Ar col
+Set the column of wrapped description lines and of first description lines.
+The defaults are 35 and 33.
+.It Fl -max-width Ns = Ns Ar col , Fl -maxwidth Ns = Ns Ar col
+Wrap descriptions at column
+.Ar col
+(default 79).
+.It Fl -no-indent
+Insert entries as written.
+.It Fl -quiet , Fl -silent
+Suppress warnings.
+.It Fl -test , Fl -dry-run
+Do not update the directory file.
+.It Fl -debug
+Report the files read and written.
+.It Fl -version , Fl -help
+Print version or usage information and exit.
+.El
+.Sh EXIT STATUS
+.Ex -std
+Missing entries, and Info files without a directory entry, produce warnings
+only.
+.Sh EXAMPLES
+Register a manual:
+.Pp
+.Dl $ install-info --info-dir=/usr/share/info /usr/share/info/foo.info
+.Pp
+Unregister it:
+.Pp
+.Dl $ install-info --remove --info-dir=/usr/share/info foo.info
+.Sh SEE ALSO
+.Xr makeinfo 1
+.Sh STANDARDS
+The command line follows that of the Texinfo tool of the same name,
+version 7.2.
+.Sh BUGS
+The
+.Fl -defsection
+option has no effect, as in the reference tool.

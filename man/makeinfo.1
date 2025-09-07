@@ -1,0 +1,217 @@
+.\" SPDX-License-Identifier: 0BSD
+.Dd $Mdocdate$
+.Dt MAKEINFO 1
+.Os
+.Sh NAME
+.Nm makeinfo ,
+.Nm texi2any
+.Nd Texinfo converter stand-in for package builds
+.Sh SYNOPSIS
+.Nm makeinfo
+.Op Fl o Ar dest
+.Op Fl I Ar dir
+.Op Fl P Ar dir
+.Op Fl D Ar var
+.Op Fl U Ar var
+.Op Fl -html | Fl -plaintext | Fl -docbook | Fl -xml | Fl -info
+.Op Fl -no-split
+.Op Fl -no-headers
+.Ar file ...
+.Sh DESCRIPTION
+.Nm
+reads each Texinfo
+.Ar file
+and writes an output document under the file name that a build system
+expects from the Texinfo converter.
+.Nm texi2any
+is the same program under its other name; behaviour does not depend on the
+name it is invoked by.
+.Pp
+This is a stand-in.
+It does not translate Texinfo text.
+Every output is a short, well-formed stub that carries the document title
+and states that no conversion took place.
+Info output also carries the
+.Ic @dircategory
+and
+.Ic @direntry
+text of the input, so that
+.Xr install-info 1
+can register the result.
+.Pp
+The program exists so that documentation steps of package builds succeed.
+Options that it does not use are accepted and ignored, and unknown options
+never cause a failure.
+.Sh OPTIONS
+.Bl -tag -width Ds
+.It Fl o Ar dest , Fl -output Ns = Ns Ar dest
+Write the output to
+.Ar dest .
+If
+.Ar dest
+is
+.Sq -
+the output goes to standard output.
+If
+.Ar dest
+ends in a slash or names an existing directory, the output file is created
+inside it under its default name, for every input file.
+Otherwise
+.Ar dest
+names the output file, or for split HTML the output directory, and applies
+to the first input file only.
+Missing parent directories are created.
+.It Fl -info
+Write Info output.
+This is the default.
+.It Fl -html
+Write HTML.
+Unless
+.Fl -no-split
+is given, the output is a directory holding
+.Pa index.html .
+.It Fl -plaintext
+Write plain text, to standard output unless
+.Fl o
+is given.
+.It Fl -docbook
+Write DocBook XML.
+.It Fl -xml
+Write Texinfo XML.
+.It Fl -no-split
+Write a single HTML file instead of a directory.
+.It Fl -split Ns = Ns Ar type
+Accepted.
+HTML output is split by default, and Info output is never split.
+.It Fl -no-headers
+Write Info as plain text, to standard output unless
+.Fl o
+is given.
+.It Fl E Ar file , Fl -macro-expand Ns = Ns Ar file
+Also write the source, with
+.Ic @include
+files expanded, to
+.Ar file
+for the first input file.
+.It Fl -internal-links Ns = Ns Ar file
+For HTML, write a list of the generated files to
+.Ar file .
+.It Fl I Ar dir
+Append
+.Ar dir
+to the
+.Ic @include
+search path.
+.It Fl P Ar dir
+Prepend
+.Ar dir
+to the search path.
+.It Fl D Ar var , Fl U Ar var
+Define or undefine a variable, as
+.Ic @set
+and
+.Ic @clear
+do.
+.It Fl -ifinfo , Fl -ifhtml , Fl -ifplaintext , Fl -ifdocbook , Fl -ifxml , Fl -iftex , Fl -iflatex
+Process the corresponding conditional blocks even when the output format
+differs.
+Each has a
+.Fl -no-if Ns Ar format
+counterpart.
+.It Fl -no-warn
+Suppress warnings.
+.It Fl v , Fl -verbose
+Name each output file on standard error.
+.It Fl -version , Fl -help
+Print version or usage information and exit.
+.El
+.Pp
+These options are accepted and have no effect:
+.Fl -force ,
+.Fl -no-validate ,
+.Fl c Ns / Ns Fl -set-customization-variable ,
+.Fl -fill-column ,
+.Fl -paragraph-indent ,
+.Fl -footnote-style ,
+.Fl -split-size ,
+.Fl -css-include ,
+.Fl -css-ref ,
+.Fl -number-sections ,
+.Fl -enable-encoding ,
+.Fl -disable-encoding ,
+.Fl -error-limit ,
+.Fl -transliterate-file-names ,
+.Fl -document-language ,
+.Fl -conf-dir ,
+.Fl -init-file .
+The formats
+.Fl -pdf ,
+.Fl -dvi ,
+.Fl -ps ,
+.Fl -epub3
+and
+.Fl -latex
+write nothing and print a warning.
+.Sh OUTPUT FILE NAMES
+.Bl -tag -width Ds
+.It Info
+The
+.Ic @setfilename
+value, taken relative to the current directory, else the input base name
+with
+.Pa .info
+appended.
+.It Split HTML
+The directory
+.Ar name Ns Pa _html ,
+where
+.Ar name
+is the
+.Ic @setfilename
+base name without extension, or the input base name.
+.It Single HTML
+The
+.Ic @setfilename
+value with the extension replaced by
+.Pa .html ,
+or the input base name with
+.Pa .html .
+.It DocBook and XML
+The same with
+.Pa .xml .
+.It Plain text
+Standard output, or
+.Ar name Ns Pa .txt
+inside a directory given to
+.Fl o .
+.El
+.Sh EXIT STATUS
+.Ex -std
+Constructs that the program does not understand, including a missing
+.Ic @include
+file, produce a warning at most.
+A non-zero status is returned for an unreadable input file or an output file
+that cannot be written.
+.Sh EXAMPLES
+Build an Info file named by
+.Ic @setfilename :
+.Pp
+.Dl $ makeinfo manual.texi
+.Pp
+Write a single HTML file into a directory:
+.Pp
+.Dl $ makeinfo --html --no-split -o html/ manual.texi
+.Sh SEE ALSO
+.Xr install-info 1
+.Sh STANDARDS
+The command line follows that of the Texinfo converter, version 7.2.
+The version printed by
+.Fl -version
+is a compile-time constant, advertised so that build-system version checks
+pass.
+.Sh BUGS
+Output is never a conversion of the input.
+Info output is never split into numbered parts.
+Split HTML output holds
+.Pa index.html
+only.
